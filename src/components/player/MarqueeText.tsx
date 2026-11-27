@@ -30,6 +30,7 @@ export function MarqueeText({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(box);
+    observer.observe(span);
     return () => observer.disconnect();
   }, [text]);
 

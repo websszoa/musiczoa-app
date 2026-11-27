@@ -1,37 +1,28 @@
-import type { ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils";
+import type { ReactNode, Ref } from "react";
+
 import popupBottomLeft from "@/assets/images/popup-bottom-left.png";
 import popupTopLeft from "@/assets/images/popup-top-left.png";
 
 type PopupCardProps = {
   /** 스크린리더용 카드 이름 */
   label: string;
-  /**
-   * auto: 내용만큼 높이 (플레이어 카드 — 슬라이드 높이의 기준)
-   * fill: 옆 카드 높이에 맞춰 늘어남 (공지사항·재생목록 카드)
-   */
-  layout?: "auto" | "fill";
   className?: string;
   children: ReactNode;
 };
 
-/** 꽃 장식이 달린 크림색 팝업 카드. 세 장의 팝업이 모두 이 틀을 쓴다. */
-export function PopupCard({
-  label,
-  layout = "fill",
-  className,
-  children,
-}: PopupCardProps) {
-  const isFill = layout === "fill";
-
+/**
+ * 꽃 장식이 달린 크림색 팝업 카드. 네 장의 팝업이 모두 이 틀을 쓴다.
+ * 높이는 화면에 맞춰 고정(index.css .welcome-popup)이고, 안의 목록 칸이 남는 높이를 채운다.
+ */
+export function PopupCard({ label, className, children }: PopupCardProps) {
   return (
-    <div className={cn("welcome-popup", isFill && "flex flex-col")}>
+    <div className="welcome-popup">
       <PopupDecorations />
       <section
         aria-label={label}
         className={cn(
-          "relative mt-1 flex flex-col px-9 pt-9 pb-9 text-zoa-ink max-[360px]:px-5 short:pb-7",
-          isFill ? "min-h-0 flex-1 gap-3" : "min-w-0 gap-4.5 short:gap-3",
+          "relative mt-1 flex min-h-0 min-w-0 flex-1 flex-col gap-4.5 px-7 pt-9 pb-9 text-zoa-ink max-[360px]:px-4 short:gap-2.5 short:pt-6 short:pb-7",
           className,
         )}
       >
@@ -56,7 +47,7 @@ export function PopupSign({
   return (
     <img
       alt={alt}
-      className="mx-auto w-[78%]"
+      className="welcome-popup-sign"
       height={height}
       src={src}
       width={width}
@@ -64,7 +55,7 @@ export function PopupSign({
   );
 }
 
-/** 카드 남은 높이를 채우고, 넘치는 내용은 안에서만 스크롤 */
+/** 내용 높이만큼 늘어나되, 지정된 최대 높이를 넘으면 안에서 스크롤 */
 export function PopupScrollArea({
   className,
   ref,
@@ -75,18 +66,13 @@ export function PopupScrollArea({
   children: ReactNode;
 }) {
   return (
-    <div className="relative min-h-0 flex-1">
-      <div
-        className={cn("absolute inset-0 overflow-y-auto", className)}
-        ref={ref}
-      >
-        {children}
-      </div>
+    <div className={cn("min-h-0 overflow-y-auto", className)} ref={ref}>
+      {children}
     </div>
   );
 }
 
-/** 카드 모서리 꽃 장식 (왼쪽 위 / 왼쪽 아래 / 오른쪽 아래) */
+/** 카드 모서리 꽃 장식 (상단 좌우 / 왼쪽 아래 / 오른쪽 아래) */
 function PopupDecorations() {
   return (
     <>
@@ -94,6 +80,12 @@ function PopupDecorations() {
         alt=""
         aria-hidden="true"
         className="welcome-popup-top-left"
+        src={popupTopLeft}
+      />
+      <img
+        alt=""
+        aria-hidden="true"
+        className="welcome-popup-top-right"
         src={popupTopLeft}
       />
       <img

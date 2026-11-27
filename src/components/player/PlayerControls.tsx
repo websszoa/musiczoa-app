@@ -24,7 +24,7 @@ export function PlayerControls({ player }: { player: MusicPlayer }) {
   const { isPlaying, isShuffle, isRepeat } = player;
 
   return (
-    <div className="-mt-3 flex items-center justify-center gap-3 max-[360px]:gap-1">
+    <div className="-mt-3 mb-10 flex items-center justify-center gap-3 max-[360px]:gap-1 short:mb-2">
       <Button
         aria-label="셔플"
         aria-pressed={isShuffle}
@@ -43,7 +43,11 @@ export function PlayerControls({ player }: { player: MusicPlayer }) {
         size="icon"
         variant="ghost"
       >
-        <SkipBackIcon aria-hidden="true" className={SKIP_ICON} fill="currentColor" />
+        <SkipBackIcon
+          aria-hidden="true"
+          className={SKIP_ICON}
+          fill="currentColor"
+        />
       </Button>
 
       <Button
@@ -53,7 +57,11 @@ export function PlayerControls({ player }: { player: MusicPlayer }) {
         size="icon"
       >
         {isPlaying ? (
-          <PauseIcon aria-hidden="true" className="size-6 stroke-0" fill="currentColor" />
+          <PauseIcon
+            aria-hidden="true"
+            className="size-6 stroke-0"
+            fill="currentColor"
+          />
         ) : (
           <PlayIcon
             aria-hidden="true"
@@ -70,7 +78,11 @@ export function PlayerControls({ player }: { player: MusicPlayer }) {
         size="icon"
         variant="ghost"
       >
-        <SkipForwardIcon aria-hidden="true" className={SKIP_ICON} fill="currentColor" />
+        <SkipForwardIcon
+          aria-hidden="true"
+          className={SKIP_ICON}
+          fill="currentColor"
+        />
       </Button>
 
       <Button

@@ -1,17 +1,18 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 
 import type { CarouselApi } from "@/components/ui/carousel";
+import { getSaved, save, STORAGE_KEY } from "@/lib/storage";
 
 /** 팝업 슬라이드 순서 */
-export const SLIDE = { notice: 0, player: 1, playlist: 2 } as const;
-export const SLIDE_LABELS = ["공지사항", "플레이어", "재생목록"];
+export const SLIDE = { notice: 0, player: 1, playlist: 2, favorites: 3 } as const;
+export const SLIDE_LABELS = ["공지사항", "플레이어", "재생목록", "나만의 리스트"];
 
 /**
  * 처음 온 사람 → 공지사항, 다시 온 사람 → 재생목록부터 보여준다.
  * 페이지를 열 때 한 번만 판단하고, 방문 기록은 화면이 뜬 뒤 저장한다.
+ * (main.tsx에서 저장소를 다 읽은 뒤 App을 불러오므로 여기서 바로 읽어도 됨)
  */
-const VISITED_STORAGE_KEY = "musiczoa:visited";
-const IS_RETURNING_VISITOR = localStorage.getItem(VISITED_STORAGE_KEY) !== null;
+const IS_RETURNING_VISITOR = getSaved(STORAGE_KEY.visited) !== null;
 const START_SLIDE = IS_RETURNING_VISITOR ? SLIDE.playlist : SLIDE.notice;
 
 /**
@@ -32,7 +33,7 @@ export function usePopupSlides() {
 
   // 방문 기록 저장 (다음부터는 재생목록부터 보임)
   useEffect(() => {
-    localStorage.setItem(VISITED_STORAGE_KEY, new Date().toISOString());
+    save(STORAGE_KEY.visited, new Date().toISOString());
   }, []);
 
   // 캐러셀이 넘어갈 때마다 현재 장 갱신

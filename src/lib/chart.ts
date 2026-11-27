@@ -16,10 +16,16 @@ export type Track = {
   artist: string;
   /** 차트 순위 (직접 넣은 곡은 없음) */
   ranking?: number;
+  /** 지난주 순위 */
+  prev?: string;
+  /** 차트 연속 진입 주차 */
+  streak?: string;
 };
 
 type ChartRow = {
   ranking: string;
+  prev?: string;
+  streak?: string;
   title: string;
   artist: string;
   youtubeID: string | null;
@@ -60,9 +66,47 @@ export const CHART_COUNTRIES: ChartCountry[] = [
 /** 최신 날짜는 한 번만 조회 (GitHub API는 비로그인 시간당 60회 제한) */
 let cachedLatestDate: string | null = null;
 
-/** youtube/ 아래 날짜 폴더 중 가장 최근 것 (예: "2026-11-19") */
+/** 가장 최근 차트 날짜. GitHub API가 막히면(시간당 횟수 제한) 날짜를 직접 찾아본다. */
 async function fetchLatestDate(signal?: AbortSignal) {
   if (cachedLatestDate) return cachedLatestDate;
+  try {
+    cachedLatestDate = await fetchLatestDateFromApi(signal);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    cachedLatestDate = await findLatestDateByProbe(signal);
+  }
+  return cachedLatestDate;
+}
+
+function chartFileUrl(date: string, country: string) {
+  const ymd = date.replaceAll("-", "");
+  return `https://raw.githubusercontent.com/${REPO}/${BRANCH}/youtube/${date}/youtube-charts-top-songs-${country}-weekly-${ymd}.json`;
+}
+
+/** 예비: 오늘부터 2주 전까지 날짜별로 한국 차트 파일이 있는지 확인해서 가장 최근 날짜 */
+async function findLatestDateByProbe(signal?: AbortSignal) {
+  const dates = Array.from({ length: 14 }, (_, daysAgo) => {
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
+    // 로컬 날짜 기준 YYYY-MM-DD
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 10);
+  });
+  const exists = await Promise.all(
+    dates.map((date) =>
+      fetch(chartFileUrl(date, "kr"), { method: "HEAD", signal })
+        .then((res) => res.ok)
+        .catch(() => false),
+    ),
+  );
+  const latest = dates.find((_, index) => exists[index]);
+  if (!latest) throw new Error("최근 2주 안에 차트가 없어요");
+  return latest;
+}
+
+/** youtube/ 아래 날짜 폴더 중 가장 최근 것 (예: "2026-11-19") */
+async function fetchLatestDateFromApi(signal?: AbortSignal) {
   const res = await fetch(
     `https://api.github.com/repos/${REPO}/contents/youtube?ref=${BRANCH}`,
     { signal },
@@ -75,7 +119,6 @@ async function fetchLatestDate(signal?: AbortSignal) {
     .sort();
   const latest = dates.at(-1);
   if (!latest) throw new Error("차트 폴더가 없어요");
-  cachedLatestDate = latest;
   return latest;
 }
 
@@ -83,21 +126,22 @@ async function fetchLatestDate(signal?: AbortSignal) {
 export async function fetchChartPlaylist(
   country = "kr",
   signal?: AbortSignal,
-): Promise<Track[]> {
+): Promise<{ date: string; tracks: Track[] }> {
   const date = await fetchLatestDate(signal);
-  const ymd = date.replaceAll("-", "");
-  const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/youtube/${date}/youtube-charts-top-songs-${country}-weekly-${ymd}.json`;
-
-  const res = await fetch(url, { signal });
+  const res = await fetch(chartFileUrl(date, country), { signal });
   if (!res.ok) throw new Error(`차트를 불러오지 못했어요 (${res.status})`);
   const rows = (await res.json()) as ChartRow[];
 
-  return rows
+  const tracks = rows
     .filter((row): row is ChartRow & { youtubeID: string } => Boolean(row.youtubeID))
     .map((row) => ({
       id: row.youtubeID,
       title: row.title,
       artist: row.artist,
       ranking: Number(row.ranking) || undefined,
+      prev: row.prev,
+      streak: row.streak,
     }));
+
+  return { date, tracks };
 }

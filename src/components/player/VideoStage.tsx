@@ -25,15 +25,15 @@ export function VideoStage({
   handlers: MusicPlayer["youtubeHandlers"];
 }) {
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center short:px-6">
       {/* "Music Zoa" 간판 */}
       <img
         alt=""
         aria-hidden="true"
-        className="relative z-1 -mb-8 w-[70%]"
-        height={242}
+        className="relative z-1 -mb-8 w-[70%] short:-mb-6 short:w-[60%]"
+        height={267}
         src={popupTitle}
-        width={700}
+        width={800}
       />
 
       {/* 영상 프레임 */}
@@ -56,7 +56,7 @@ export function VideoStage({
       <img
         alt=""
         aria-hidden="true"
-        className="pointer-events-none relative z-1 mt-[-25%] w-[calc(100%+40px)] max-w-none max-[360px]:w-[calc(100%+20px)]"
+        className="pointer-events-none relative z-1 mt-[-23%] w-[calc(100%+40px)] max-w-none max-[360px]:w-[calc(100%+20px)]"
         height={495}
         src={popupMusic}
         width={1000}

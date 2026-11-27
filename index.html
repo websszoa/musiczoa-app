@@ -3,7 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
-    <title>Apps in Toss</title>
+    <title>뮤직조아</title>
+    <!--
+      외국어 글자 채움용 구글 폰트 (주아체/바른펜에 없는 글자만 이 폰트로 그려짐, src/fonts.css 참고)
+      - M PLUS Rounded 1c 800: 제목의 일본어·악센트 라틴·키릴
+      - Klee One 600: 가수명의 일본어
+      - Baloo Bhaijaan 2 / Baloo 2 / Varela Round: 아랍어 / 힌디어 / 히브리어
+      굵기를 하나씩만 받아서, 요청 굵기와 달라도 그 굵기로 그려진다.
+      unicode-range로 쪼개져 있어 화면에 나온 글자 조각만 내려받는다.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&family=Klee+One:wght@600&family=Baloo+Bhaijaan+2:wght@700&family=Baloo+2:wght@700&family=Varela+Round&display=swap"
+    />
   </head>
   <body>
     <div id="root"></div>
